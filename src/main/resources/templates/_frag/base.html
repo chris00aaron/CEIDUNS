@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:fragment="site-head">
+<meta charset="UTF-8">
+<title>CEIDUNS</title>
+<link rel="stylesheet" th:href="@{/css/estilos.css}">
+<link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+<header th:fragment="site-header">
+<nav>
+<ul class="menu">
+
+<!-- Inicio - Siempre visible para usuarios autenticados -->
+<li sec:authorize="isAuthenticated()">
+<a th:href="@{/}">Inicio</a>
+</li>
+
+<!-- Académico - Visible según roles específicos -->
+<li class="submenu" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA', 'PROFESOR')">
+<a href="#">Académico</a>
+<ul>
+<!-- ADMIN y SECRETARIA pueden gestionar alumnos -->
+<li sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA')">
+<a th:href="@{/alumnos}">Alumnos</a>
+</li>
+<!-- ADMIN y SECRETARIA pueden gestionar profesores -->
+<li sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA')">
+<a th:href="@{/profesores}">Profesores</a>
+</li>
+<!-- ADMIN y SECRETARIA pueden gestionar matrículas -->
+<li sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA')">
+<a th:href="@{/matriculas}">Matrículas</a>
+</li>
+<!-- ADMIN puede gestionar notas completamente, PROFESOR solo ver -->
+<li sec:authorize="hasAnyRole('ADMIN', 'PROFESOR')">
+<a th:href="@{/notas}">Notas</a>
+</li>
+<!-- ADMIN y PROFESOR pueden ver certificados de todos -->
+<li sec:authorize="hasAnyRole('ADMIN', 'PROFESOR')">
+<a th:href="@{/certificados}">Certificados</a>
+</li>
+</ul>
+</li>
+
+<!-- Planes de Estudio - Visible según roles -->
+<li class="submenu" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA', 'PROFESOR')">
+<a href="#">Planes de Estudio</a>
+<ul>
+<!-- ADMIN y SECRETARIA pueden gestionar ciclos -->
+<li sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA')">
+<a th:href="@{/ciclos}">Ciclos</a>
+</li>
+<!-- Configuraciones: ADMIN puede modificar, otros solo ver -->
+<li sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA', 'PROFESOR')">
+<a th:href="@{/modalidades}">Modalidades</a>
+</li>
+<li sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA', 'PROFESOR')">
+<a th:href="@{/niveles}">Niveles</a>
+</li>
+<li sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA', 'PROFESOR')">
+<a th:href="@{/tiponotas}">Tipos de Nota</a>
+</li>
+</ul>
+</li>
+
+<!-- Recursos - Solo ADMIN y SECRETARIA -->
+<li class="submenu" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA')">
+<a href="#">Recursos</a>
+<ul>
+<li><a th:href="@{/idiomas}">Idiomas</a></li>
+<li><a th:href="@{/aulas}">Aulas</a></li>
+<li><a th:href="@{/horarios}">Horarios</a></li>
+</ul>
+</li>
+
+<!-- Administración - Visible según roles específicos -->
+<li class="submenu" sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA', 'ALUMNO')">
+<a href="#">Administración</a>
+<ul>
+<!-- ADMIN y SECRETARIA pueden gestionar pagos -->
+<li sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA')">
+<a th:href="@{/pagos}">Gestionar Pagos</a>
+</li>
+<!-- Todos pueden ver tarifas -->
+<li sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA', 'PROFESOR', 'ALUMNO')">
+<a th:href="@{/tarifas}">Ver Tarifas</a>
+</li>
+<!-- Solo ADMIN puede gestionar tipos de estudiante -->
+<li sec:authorize="hasRole('ADMIN')">
+<a th:href="@{/tipoestudiantes}">Tipos de Estudiante</a>
+</li>
+</ul>
+</li>
+
+<!-- Certificados - Acceso público al verificador -->
+<li>
+<a th:href="@{/certificados/verificar}">Verificar Certificado</a>
+</li>
+
+<!-- Mi Área - Específico para cada rol -->
+<li class="submenu" sec:authorize="isAuthenticated()">
+<a href="#">Mi Área</a>
+<ul>
+<!-- Para PROFESORES -->
+<li sec:authorize="hasRole('PROFESOR')">
+<a th:href="@{/ciclos/verificar-identidad}">Mis Ciclos</a>
+</li>
+
+<!-- Para ALUMNOS -->
+<li sec:authorize="hasRole('ALUMNO')">
+<a th:href="@{/notas/verificar-identidad}">Mis Notas</a>
+</li>
+<li sec:authorize="hasRole('ALUMNO')">
+<a th:href="@{/pagos/verificar-identidad}">Mis Pagos</a>
+</li>
+<li sec:authorize="hasRole('ALUMNO')">
+<a th:href="@{/matriculas/verificar-identidad}">Mis Matrículas</a>
+</li>
+<li sec:authorize="hasRole('ALUMNO')">
+<a th:href="@{/certificados/verificar-identidad}">Mis Certificados</a>
+</li>
+
+<!-- Acciones rápidas para ALUMNOS -->
+<li sec:authorize="hasRole('ALUMNO')">
+<a th:href="@{/matriculas/nuevo}">Nueva Matrícula</a>
+</li>
+<li sec:authorize="hasRole('ALUMNO')">
+<a th:href="@{/pagos/nuevo}">Realizar Pago</a>
+</li>
+</ul>
+</li>
+
+<!-- Configuración del Sistema - Solo ADMIN -->
+<li class="submenu" sec:authorize="hasRole('ADMIN')">
+<a href="#">Sistema</a>
+<ul>
+<li><a th:href="@{/modalidades}">Configurar Modalidades</a></li>
+<li><a th:href="@{/niveles}">Configurar Niveles</a></li>
+<li><a th:href="@{/idiomas}">Configurar Idiomas</a></li>
+<li><a th:href="@{/tiponotas}">Configurar Tipos de Nota</a></li>
+<li><a th:href="@{/tipoestudiantes}">Configurar Tipos de Estudiante</a></li>
+<li><a th:href="@{/tarifas}">Configurar Tarifas</a></li>
+</ul>
+</li>
+
+<!-- Perfil de Usuario -->
+<li class="submenu" sec:authorize="isAuthenticated()">
+<a href="#">
+<span sec:authentication="name"></span>
+<small sec:authorize="hasRole('ADMIN')">(Admin)</small>
+<small sec:authorize="hasRole('SECRETARIA')">(Secretaria)</small>
+<small sec:authorize="hasRole('PROFESOR')">(Profesor)</small>
+<small sec:authorize="hasRole('ALUMNO')">(Alumno)</small>
+</a>
+<ul>
+<li>
+<span>Rol: </span>
+<span sec:authorize="hasRole('ADMIN')">Administrador</span>
+<span sec:authorize="hasRole('SECRETARIA')">Secretaria</span>
+<span sec:authorize="hasRole('PROFESOR')">Profesor</span>
+<span sec:authorize="hasRole('ALUMNO')">Alumno</span>
+</li>
+<li>
+<form th:action="@{/logout}" method="post" class="logout-form">
+<button type="submit" class="logout-button">Cerrar Sesión</button>
+</form>
+</li>
+</ul>
+</li>
+
+<!-- Login para usuarios no autenticados -->
+<li sec:authorize="isAnonymous()">
+<a th:href="@{/login}">Iniciar Sesión</a>
+</li>
+</ul>
+</nav>
+</header>
+
+<div th:fragment="site-content" class="contenido">
+<!-- Aquí se reemplazará el contenido dinámico -->
+</div>
+
+
+
+</body>
+</html>

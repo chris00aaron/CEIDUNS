@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Tarifas</h2>
+<a th:href="@{/tarifas/nuevo}" class="boton">Agregar Tarifa</a>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Código de Pago</th>
+<th>Monto</th>
+<th>Condición</th>
+<th>Modalidad</th>
+<th>Tipo de Estudiante</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="tarifa : ${listaTarifas}">
+<td th:text="${tarifa.id}"></td>
+<td th:text="${tarifa.codigoPago}"></td>
+<td th:text="${'S/ ' + tarifa.monto}"></td>
+<td th:text="${tarifa.condicion}"></td>
+<td th:text="${tarifa.modalidad}"></td>
+<td th:text="${tarifa.tipoEstudiante}"></td>
+<td>
+<a th:href="@{/tarifas/editar/{id}(id=${tarifa.id})}" 
+   sec:authorize="hasRole('ADMIN')"
+   class="boton">Editar</a>
+<a th:href="@{/tarifas/eliminar/{id}(id=${tarifa.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar esta tarifa?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

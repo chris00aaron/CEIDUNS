@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Ciclos</h2>
+<a th:href="@{/ciclos/nuevo}" class="boton">Nuevo Ciclo</a>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Grupo</th>
+<th>Número</th>
+<th>Horario</th>
+<th>Profesor</th>
+<th>Nivel</th>
+<th>Modalidad</th>
+<th>Idioma</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="ciclo : ${listaCiclos}">
+<td th:text="${ciclo.id}"></td>
+<td th:text="${ciclo.grupo}"></td>
+<td th:text="${ciclo.numero}"></td>
+<td th:text="${ciclo.horario.turno + ' - ' + ciclo.horario.dias}"></td>
+<td th:text="${ciclo.profesor.nombres + ' ' + ciclo.profesor.apellidos}"></td>
+<td th:text="${ciclo.nivel.nombre}"></td>
+<td th:text="${ciclo.modalidad.nombre}"></td>
+<td th:text="${ciclo.idioma.nombre}"></td>
+<td>
+<a th:href="@{/ciclos/editar/{id}(id=${ciclo.id})}" class="boton">Editar</a>
+<a th:href="@{/ciclos/eliminar/{id}(id=${ciclo.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar este ciclo?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

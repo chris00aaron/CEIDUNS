@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Tipos de Nota</h2>
+<a th:href="@{/tiponotas/nuevo}" class="boton">Agregar Tipo de Nota</a>
+
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Peso</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="tipo : ${listaTiposNota}">
+<td th:text="${tipo.nombre}"></td>
+<td th:text="${tipo.peso + '%'}"></td>
+<td>
+<a th:href="@{/tiponotas/editar/{id}(id=${tipo.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton">Editar</a>
+<a th:href="@{/tiponotas/eliminar/{id}(id=${tipo.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar este tipo de nota?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

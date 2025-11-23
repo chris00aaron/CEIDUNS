@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Horarios</h2>
+<a th:href="@{/horarios/nuevo}" class="boton">Agregar Horario</a>
+
+<table>
+<thead>
+<tr>
+<th>Días</th>
+<th>Turno</th>
+<th>Aula</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="horario : ${listaHorarios}">
+<td th:text="${horario.dias}"></td>
+<td th:text="${horario.turno}"></td>
+<td th:text="${horario.aula.ubicacion + ' - Aula ' + horario.aula.numero}"></td>
+<td>
+<a th:href="@{/horarios/editar/{id}(id=${horario.id})}" class="boton">Editar</a>
+<a th:href="@{/horarios/eliminar/{id}(id=${horario.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar este horario?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

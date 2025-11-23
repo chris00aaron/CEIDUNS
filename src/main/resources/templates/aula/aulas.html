@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Aulas</h2>
+<a th:href="@{/aulas/nuevo}" class="boton">Agregar Aula</a>
+
+<table>
+<thead>
+<tr>
+<th>Número</th>
+<th>Capacidad</th>
+<th>Ubicación</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="aula : ${listaAulas}">
+<td th:text="${aula.numero}"></td>
+<td th:text="${aula.capacidad}"></td>
+<td th:text="${aula.ubicacion}"></td>
+<td>
+<a th:href="@{/aulas/editar/{id}(id=${aula.id})}" class="boton">Editar</a>
+<a th:href="@{/aulas/eliminar/{id}(id=${aula.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar esta aula?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

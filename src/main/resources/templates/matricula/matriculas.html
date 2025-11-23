@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+    <h2>Lista de Matrículas</h2>
+    <a th:href="@{/matriculas/nuevo}" class="boton">Nueva Matrícula</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Alumno</th>
+                <th>Ciclo</th>
+                <th>Pago</th>
+                <th>Nota Final</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="matricula : ${listaMatriculas}">
+                <td th:text="${matricula.id}"></td>
+                <td th:text="${matricula.alumno.nombres + ' ' + matricula.alumno.apellidos}"></td>
+                <td th:text="${'Ciclo ' + matricula.ciclo.numero + ' - Grupo ' + matricula.ciclo.grupo}"></td>
+                <td th:text="${'S/. ' + matricula.pago.tarifa.monto}"></td>
+                <td th:text="${matricula.notaFinal != null ? matricula.notaFinal : 'Pendiente'}"></td>
+                <td th:text="${#temporals.format(matricula.fechaMatricula, 'dd/MM/yyyy')}"></td>
+                <td>
+                    <span th:text="${matricula.estado}"
+                          th:class="${matricula.estado == 'Completado'} ? 'estado-completado' : (${matricula.estado == 'Activo'} ? 'estado-activo' : 'estado-inactivo')">
+                    </span>
+                </td>
+                <td>
+                    <a th:href="@{/matriculas/editar/{id}(id=${matricula.id})}" class="boton">Editar</a>
+                    <a th:href="@{/matriculas/eliminar/{id}(id=${matricula.id})}"
+                       sec:authorize="hasRole('ADMIN')"
+                       class="boton peligro"
+                       onclick="return confirm('¿Está seguro de eliminar esta matrícula?')">Eliminar</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Mensaje cuando no hay matrículas -->
+    <div th:if="${#lists.isEmpty(listaMatriculas)}" style="text-align: center; padding: 40px; color: #6c757d;">
+        <h3>📚 No hay matrículas registradas</h3>
+        <p>Haz clic en "Nueva Matrícula" para crear la primera matrícula</p>
+    </div>
+</div>
+</body>
+</html>

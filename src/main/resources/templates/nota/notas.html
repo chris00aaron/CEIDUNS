@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Notas</h2>
+<a th:href="@{/notas/nuevo}" class="boton">Agregar Nota</a>
+
+<table>
+<thead>
+<tr>
+<th>Alumno</th>
+<th>Ciclo</th>
+<th>Tipo de Nota</th>
+<th>Valor</th>
+<th>Peso</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="nota : ${listaNotas}">
+<td th:text="${nota.matricula.alumno.nombres + ' ' + nota.matricula.alumno.apellidos}"></td>
+<td th:text="${'Ciclo ' + nota.matricula.ciclo.numero + ' - Grupo ' + nota.matricula.ciclo.grupo}"></td>
+<td th:text="${nota.tipoNota.nombre}"></td>
+<td th:text="${nota.valor}"></td>
+<td th:text="${nota.tipoNota.peso + '%'}"></td>
+<td>
+<a th:href="@{/notas/editar/{id}(id=${nota.id})}" class="boton">Editar</a>
+<a th:href="@{/notas/eliminar/{id}(id=${nota.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar esta nota?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

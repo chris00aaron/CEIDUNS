@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+<h2 th:text="${horario.id == null} ? 'Registrar nuevo horario' : 'Editar horario'"></h2>
+
+<form th:action="@{/horarios/guardar}" th:object="${horario}" method="post">
+<input type="hidden" th:field="*{id}" />
+
+<label>Días:</label>
+<input type="text" th:field="*{dias}" required />
+<span th:if="${#fields.hasErrors('dias')}" th:errors="*{dias}" class="error-msg"></span>
+
+<label>Turno:</label>
+<input type="text" th:field="*{turno}" required />
+<span th:if="${#fields.hasErrors('turno')}" th:errors="*{turno}" class="error-msg"></span>
+
+<label>Aula:</label>
+<select th:field="*{aula}" required>
+<option value="">-- Seleccionar Aula --</option>
+<option th:each="a : ${aulas}" th:value="${a.id}"
+        th:text="${a.ubicacion + ' - Aula ' + a.numero}">
+</option>
+</select>
+<span th:if="${#fields.hasErrors('aula')}" th:errors="*{aula}" class="error-msg"></span>
+
+<div class="acciones">
+<button type="submit">Guardar</button>
+<a th:href="@{/horarios}" class="boton cancelar">Cancelar</a>
+</div>
+</form>
+</div>
+</body>
+</html>

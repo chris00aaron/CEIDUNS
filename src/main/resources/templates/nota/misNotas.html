@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+    <!-- Información del alumno verificado -->
+    <div style="background: #d4edda; border: 1px solid #c3e6cb; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
+        <h3 style="color: #155724; margin-top: 0;">
+            📚 Bienvenido/a, <span th:text="${alumno.nombres + ' ' + alumno.apellidos}"></span>
+        </h3>
+        <p style="color: #155724; margin-bottom: 0;">
+            <strong>Email:</strong> <span th:text="${alumno.email}"></span> |
+            <strong>DNI:</strong> <span th:text="${alumno.dni}"></span>
+        </p>
+    </div>
+
+    <h2>Mis Notas</h2>
+
+    <!-- Resumen de rendimiento -->
+    <div style="background: #f8f9fa; border-radius: 5px; padding: 20px; margin-bottom: 20px;">
+        <h4 style="color: #495057; margin-top: 0;">📊 Resumen de Rendimiento</h4>
+        <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+            <div>
+                <strong>Promedio General:</strong> 
+                <span style="font-size: 1.2em; color: #28a745; font-weight: bold;"
+                      th:text="${promedioGeneral}"></span>
+            </div>
+            <div>
+                <strong>Total de Notas:</strong> 
+                <span th:text="${#lists.size(listaNotas)}"></span>
+            </div>
+            <div>
+                <strong>Ciclos Matriculados:</strong> 
+                <span th:text="${#lists.size(matriculas)}"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje cuando no hay notas -->
+    <div th:if="${#lists.isEmpty(listaNotas)}" style="text-align: center; padding: 40px; color: #6c757d;">
+        <h3>📝 No tienes notas registradas aún</h3>
+        <p>Tus profesores asignarán las notas durante el desarrollo de los ciclos</p>
+    </div>
+
+    <!-- Tabla de notas agrupada por ciclo -->
+    <div th:unless="${#lists.isEmpty(listaNotas)}">
+        
+        <!-- Iterar por cada matrícula -->
+        <div th:each="matricula : ${matriculas}" style="margin-bottom: 30px;">
+            <h3 style="background: #e9ecef; padding: 10px; border-radius: 5px; margin-bottom: 15px; color: #495057;">
+                🎓 <span th:text="${'Ciclo ' + matricula.ciclo.numero + ' - ' + matricula.ciclo.idioma.nombre + ' (' + matricula.ciclo.nivel.nombre + ')'}"></span>
+                <small style="float: right; font-weight: normal;">
+                    Grupo: <span th:text="${matricula.ciclo.grupo}"></span>
+                </small>
+            </h3>
+            
+            <!-- Verificar si hay notas para esta matrícula -->
+            <div th:if="${notasPorMatricula[matricula.id] == null or #lists.isEmpty(notasPorMatricula[matricula.id])}">
+                <div style="text-align: center; padding: 20px; color: #6c757d; background: #f8f9fa; border-radius: 5px;">
+                    📋 No hay notas registradas para este ciclo aún
+                </div>
+            </div>
+            
+            <!-- Mostrar notas si existen -->
+            <div th:unless="${notasPorMatricula[matricula.id] == null or #lists.isEmpty(notasPorMatricula[matricula.id])}">
+                <table style="margin-bottom: 20px;">
+                    <thead>
+                        <tr>
+                            <th>Tipo de Evaluación</th>
+                            <th>Peso</th>
+                            <th>Nota Obtenida</th>
+                            <th>Contribución al Promedio</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="nota : ${notasPorMatricula[matricula.id]}">
+                            <td th:text="${nota.tipoNota.nombre}"></td>
+                            <td th:text="${nota.tipoNota.peso * 100 + '%'}"></td>
+                            <td>
+                                <span th:text="${nota.valor}"
+                                      th:style="${nota.valor >= 14} ? 'color: #28a745; font-weight: bold;' : (${nota.valor >= 11} ? 'color: #ffc107; font-weight: bold;' : 'color: #dc3545; font-weight: bold;')">
+                                </span>
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(nota.valor * nota.tipoNota.peso, 1, 2)}"></td>
+                            <td>
+                                <span th:if="${nota.valor >= 14}" style="color: #28a745;">✅ Aprobado</span>
+                                <span th:if="${nota.valor >= 11 and nota.valor < 14}" style="color: #ffc107;">⚠️ Regular</span>
+                                <span th:if="${nota.valor < 11}" style="color: #dc3545;">❌ Desaprobado</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <!-- Promedio del ciclo -->
+                <div style="text-align: right; padding: 10px; background: #e9ecef; border-radius: 5px; margin-bottom: 10px;">
+                    <strong>Promedio del Ciclo: </strong>
+                    <span th:text="${#numbers.formatDecimal(promediosPorMatricula[matricula.id], 1, 2)}"
+                          th:style="${promediosPorMatricula[matricula.id] >= 14} ? 'color: #28a745; font-weight: bold; font-size: 1.1em;' : (${promediosPorMatricula[matricula.id] >= 11} ? 'color: #ffc107; font-weight: bold; font-size: 1.1em;' : 'color: #dc3545; font-weight: bold; font-size: 1.1em;')">
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leyenda -->
+    <div style="margin-top: 30px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+        <h5>📋 Leyenda de Calificaciones:</h5>
+        <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 10px;">
+            <span style="color: #28a745;">✅ Aprobado: 14-20 puntos</span>
+            <span style="color: #ffc107;">⚠️ Regular: 11-13 puntos</span>
+            <span style="color: #dc3545;">❌ Desaprobado: 0-10 puntos</span>
+        </div>
+    </div>
+    
+    <!-- Botón para volver a matrículas -->
+    <div style="margin-top: 20px;">
+        <a th:href="@{/matriculas/mis-matriculas/{id}(id=${alumno.id})}" class="boton">
+            ← Volver a Mis Matrículas
+        </a>
+    </div>
+</div>
+</body>
+</html>

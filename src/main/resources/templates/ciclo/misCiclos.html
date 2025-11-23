@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+    <!-- Información del profesor verificado -->
+    <div style="background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
+        <h3 style="color: #0c5460; margin-top: 0;">
+            👨‍🏫 Bienvenido/a, Prof. <span th:text="${profesor.nombres + ' ' + profesor.apellidos}"></span>
+        </h3>
+        <p style="color: #0c5460; margin-bottom: 0;">
+            <strong>Correo:</strong> <span th:text="${profesor.correo}"></span> |
+            <strong>DNI:</strong> <span th:text="${profesor.dni}"></span>
+        </p>
+    </div>
+
+    <h2>Mis Ciclos Asignados</h2>
+
+    <!-- Resumen -->
+    <div style="background: #f8f9fa; border-radius: 5px; padding: 20px; margin-bottom: 20px;">
+        <h4 style="color: #495057; margin-top: 0;">📊 Resumen</h4>
+        <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+            <div>
+                <strong>Total de ciclos:</strong>
+                <span th:text="${#lists.size(listaCiclos)}"></span>
+            </div>
+            <div>
+                <strong>Ciclos activos:</strong>
+                <span th:text="${ciclosActivos}" style="color: #28a745; font-weight: bold;"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje cuando no hay ciclos -->
+    <div th:if="${#lists.isEmpty(listaCiclos)}" style="text-align: center; padding: 40px; color: #6c757d;">
+        <h3>📚 No tienes ciclos asignados actualmente</h3>
+        <p>Los ciclos son asignados por la administración</p>
+    </div>
+
+    <!-- Tabla de ciclos -->
+    <table th:unless="${#lists.isEmpty(listaCiclos)}">
+        <thead>
+            <tr>
+                <th>Ciclo</th>
+                <th>Idioma</th>
+                <th>Nivel</th>
+                <th>Modalidad</th>
+                <th>Grupo</th>
+                <th>Horario</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="ciclo : ${listaCiclos}">
+                <td th:text="${'Ciclo ' + ciclo.numero}"></td>
+                <td th:text="${ciclo.idioma.nombre}"></td>
+                <td th:text="${ciclo.nivel.nombre}"></td>
+                <td th:text="${ciclo.modalidad.nombre}"></td>
+                <td th:text="${ciclo.grupo}"></td>
+                <td th:text="${ciclo.horario.turno + ' - ' + ciclo.horario.dias}"></td>
+                <td>
+                    <span th:text="${ciclo.estado}"
+                          th:class="${ciclo.estado == 'Activo'} ? 'estado-activo' : 'estado-inactivo'">
+                    </span>
+                </td>
+                <td>
+                    <a th:href="@{/ciclos/alumnos/{id}(id=${ciclo.id})}" class="boton">
+                        👥 Ver Alumnos
+                    </a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

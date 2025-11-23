@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+<h2 th:text="${ciclo.id == null} ? 'Registrar nuevo ciclo' : 'Editar ciclo'"></h2>
+
+<form th:action="@{/ciclos/guardar}" th:object="${ciclo}" method="post">
+<input type="hidden" th:field="*{id}" />
+
+<label>Grupo:</label>
+<input type="number" th:field="*{grupo}" required />
+<span th:if="${#fields.hasErrors('grupo')}" th:errors="*{grupo}" class="error-msg"></span>
+
+<label>Número de Ciclo:</label>
+<input type="number" th:field="*{numero}" min="1" max="12" required />
+<span th:if="${#fields.hasErrors('numero')}" th:errors="*{numero}" class="error-msg"></span>
+
+<label>Horario:</label>
+<select th:field="*{horario}" required>
+<option value="">-- Seleccionar Horario --</option>
+<option th:each="h : ${horarios}" th:value="${h.id}" th:text="${h.turno + ' - ' + h.dias}"></option>
+</select>
+<span th:if="${#fields.hasErrors('horario')}" th:errors="*{horario}" class="error-msg"></span>
+
+<label>Profesor:</label>
+<select th:field="*{profesor}" required>
+<option value="">-- Seleccionar Profesor --</option>
+<option th:each="p : ${profesores}" th:value="${p.id}" th:text="${p.nombres + ' ' + p.apellidos}"></option>
+</select>
+<span th:if="${#fields.hasErrors('profesor')}" th:errors="*{profesor}" class="error-msg"></span>
+
+<label>Nivel:</label>
+<select th:field="*{nivel}" required>
+<option value="">-- Seleccionar Nivel --</option>
+<option th:each="n : ${niveles}" th:value="${n.id}" th:text="${n.nombre}"></option>
+</select>
+<span th:if="${#fields.hasErrors('nivel')}" th:errors="*{nivel}" class="error-msg"></span>
+
+<label>Modalidad:</label>
+<select th:field="*{modalidad}" required>
+<option value="">-- Seleccionar Modalidad --</option>
+<option th:each="m : ${modalidades}" th:value="${m.id}" th:text="${m.nombre}"></option>
+</select>
+<span th:if="${#fields.hasErrors('modalidad')}" th:errors="*{modalidad}" class="error-msg"></span>
+
+<label>Idioma:</label>
+<select th:field="*{idioma}" required>
+<option value="">-- Seleccionar Idioma --</option>
+<option th:each="i : ${idiomas}" th:value="${i.id}" th:text="${i.nombre}"></option>
+</select>
+<span th:if="${#fields.hasErrors('idioma')}" th:errors="*{idioma}" class="error-msg"></span>
+
+<label>Estado:</label>
+<select th:field="*{estado}" required>
+<option value="">-- Seleccionar Estado --</option>
+<option value="Activo">Activo</option>
+<option value="Inactivo">Inactivo</option>
+</select>
+<span th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}" class="error-msg"></span>
+
+<div class="acciones">
+<button type="submit">Guardar</button>
+<a th:href="@{/ciclos}" class="boton cancelar">Cancelar</a>
+</div>
+</form>
+</div>
+</body>
+</html>

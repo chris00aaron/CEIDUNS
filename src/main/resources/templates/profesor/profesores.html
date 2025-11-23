@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Profesores</h2>
+<a th:href="@{/profesores/nuevo}" class="boton">Agregar Profesor</a>
+
+<table>
+<thead>
+<tr>
+<th>Nombres</th>
+<th>Apellidos</th>
+<th>Correo</th>
+<th>DNI</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="profesor : ${listaProfesores}">
+<td th:text="${profesor.nombres}"></td>
+<td th:text="${profesor.apellidos}"></td>
+<td th:text="${profesor.correo}"></td>
+<td th:text="${profesor.dni}"></td>
+<td>
+<a th:href="@{/profesores/editar/{id}(id=${profesor.id})}" class="boton">Editar</a>
+<a th:href="@{/profesores/eliminar/{id}(id=${profesor.id})}"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar este profesor?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

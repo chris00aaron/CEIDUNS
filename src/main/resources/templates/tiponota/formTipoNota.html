@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+<h2 th:text="${tipoNota.id == null} ? 'Registrar nuevo tipo de nota' : 'Editar tipo de nota'"></h2>
+
+<form th:action="@{/tiponotas/guardar}" th:object="${tipoNota}" method="post">
+<input type="hidden" th:field="*{id}" />
+
+<label>Nombre:</label>
+<input type="text" th:field="*{nombre}" maxlength="50" required />
+<span th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="error-msg"></span>
+
+<label>Peso (%):</label>
+<input type="number" th:field="*{peso}" step="0.01" min="0" max="100" required />
+<span th:if="${#fields.hasErrors('peso')}" th:errors="*{peso}" class="error-msg"></span>
+<small>Ingrese el peso porcentual (0-100%)</small>
+
+<div class="acciones">
+<button type="submit">Guardar</button>
+<a th:href="@{/tiponotas}" class="boton cancelar">Cancelar</a>
+</div>
+</form>
+</div>
+</body>
+</html>

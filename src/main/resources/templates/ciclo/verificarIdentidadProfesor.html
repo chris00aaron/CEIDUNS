@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+    <h2>Verificar tu identidad</h2>
+    <p>Para acceder a tus ciclos asignados, primero debes verificar tu identidad ingresando tu correo registrado:</p>
+
+    <!-- Mostrar mensaje de error si existe -->
+    <div th:if="${error}" class="error-msg" style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+        <span th:text="${error}"></span>
+    </div>
+
+    <form th:action="@{/ciclos/verificar-identidad}" method="post">
+        <div style="margin-bottom: 20px;">
+            <label for="correo">Tu correo:</label>
+            <input type="email"
+                   id="correo"
+                   name="correo"
+                   placeholder="profesor@correo.com"
+                   required
+                   style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px;" />
+        </div>
+
+        <div class="acciones">
+            <button type="submit" style="background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+                Verificar y Ver Mis Ciclos
+            </button>
+            <a th:href="@{/}" class="boton cancelar" style="margin-left: 10px;">Cancelar</a>
+        </div>
+    </form>
+
+    <div style="margin-top: 30px; padding: 15px; background: #d1ecf1; border-left: 4px solid #bee5eb; color: #0c5460;">
+        <h4>Información importante:</h4>
+        <ul>
+            <li>Debes usar el mismo correo con el que estás registrado como profesor</li>
+            <li>Si no recuerdas tu correo, contacta con la secretaría</li>
+            <li>Solo podrás ver los ciclos que tienes asignados</li>
+            <li>Desde aquí podrás gestionar las notas de tus estudiantes</li>
+            <li>Puedes agregar y editar notas de todos los tipos configurados en el sistema</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

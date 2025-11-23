@@ -1,0 +1,388 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f4f6fb;
+}
+
+nav {
+    background: #2c3e50;
+    padding: 10px;
+}
+
+.menu {
+    list-style: none;
+    display: flex;
+    gap: 15px;
+    margin: 0;
+    padding: 0;
+}
+
+.menu li a, 
+.menu li button {
+    color: white;
+    background: transparent;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+    padding: 5px 10px;
+    transition: background 0.3s;
+}
+
+.menu li a:hover, 
+.menu li button:hover {
+    background: #34495e;
+}
+
+.submenu {
+    position: relative;
+}
+
+.submenu > a::after {
+    content: " ▼";
+    font-size: 0.7em;
+}
+
+.submenu ul {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: #34495e;
+    min-width: 160px;
+    z-index: 1000;
+    border-radius: 4px;
+}
+
+.submenu:hover ul {
+    display: block;
+}
+
+.submenu ul li a,
+.submenu ul li button {
+    display: block;
+    padding: 8px 12px;
+    color: white;
+    text-decoration: none;
+    background: #34495e;
+    border: none;
+    width: 100%;
+    text-align: left;
+}
+
+.submenu ul li a:hover,
+.submenu ul li button:hover {
+    background: #3d566e;
+}
+
+.logout-form {
+    margin: 0;
+    padding: 0;
+}
+
+.logout-form button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: white;
+    width: 100%;
+}
+
+.contenido {
+    padding: 20px;
+}
+
+.boton {
+    padding: 6px 12px;
+    background: #3498db;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    display: inline-block;
+    transition: background 0.3s;
+}
+
+.boton:hover {
+    background: #2980b9;
+}
+
+.boton.peligro {
+    background: #e74c3c;
+}
+
+.boton.peligro:hover {
+    background: #c0392b;
+}
+
+.boton.cancelar {
+    background: #e0e0e0;
+    color: #2c3e50;
+}
+
+.boton.cancelar:hover {
+    background: #bdc3c7;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+table, th, td {
+    border: 1px solid #ddd;
+}
+
+th, td {
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background: #e0e3ea;
+    color: #3a4a5d;
+    font-weight: 600;
+}
+
+tr:hover {
+    background: #f8fafc;
+}
+
+.formulario {
+    max-width: 300px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.formulario input, 
+.formulario button {
+    padding: 8px;
+    font-size: 14px;
+}
+
+.formulario-alumno {
+    max-width: 500px;
+    margin: auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.formulario-alumno label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.formulario-alumno input,
+.formulario-alumno select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    background: #f8fafc;
+    transition: border-color 0.2s;
+}
+
+.formulario-alumno input:focus,
+.formulario-alumno select:focus {
+    border-color: #3498db;
+    outline: none;
+}
+
+.formulario-alumno .acciones {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.formulario-alumno button {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.formulario-alumno button:hover {
+    background: #2980b9;
+}
+
+.alerta {
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 4px;
+}
+
+.alerta.error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.alerta.exito {
+    background: #d4edda;
+    color: #155724;
+}
+
+/* Mensajes de error en formularios */
+.error-msg {
+    color: #e74c3c;
+    font-size: 0.9em;
+    display: block;
+    margin-top: 2px;
+    margin-bottom: 8px;
+}
+
+/* Inputs con error */
+.formulario-alumno input.error,
+.formulario-alumno select.error {
+    border-color: #e74c3c;
+    background-color: #fdf2f2;
+}
+
+.text-center {
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .menu {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .submenu ul {
+        position: static;
+        display: block;
+        background: #3d566e;
+        margin-left: 20px;
+    }
+    
+    table {
+        font-size: 0.9em;
+    }
+    
+    .boton {
+        padding: 4px 8px;
+        font-size: 0.9em;
+    }
+    
+    th, td {
+        padding: 6px;
+    }
+}
+
+@media (max-width: 600px) {
+    .contenido {
+        padding: 10px;
+    }
+    
+    .formulario-alumno {
+        margin: 10px;
+        padding: 15px;
+    }
+    
+    .formulario-alumno .acciones {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .formulario-alumno .acciones button,
+    .formulario-alumno .acciones .boton {
+        width: 100%;
+        text-align: center;
+    }
+    
+    table, thead, tbody, th, td, tr {
+        display: block;
+    }
+    
+    thead tr {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+    }
+    
+    tr {
+        border: 1px solid #ccc;
+        margin-bottom: 10px;
+        padding: 10px;
+        border-radius: 4px;
+        background: white;
+    }
+    
+    td {
+        border: none;
+        position: relative;
+        padding-left: 50%;
+    }
+    
+    td:before {
+        content: attr(data-label) ": ";
+        position: absolute;
+        left: 6px;
+        width: 45%;
+        padding-right: 10px;
+        white-space: nowrap;
+        font-weight: bold;
+    }
+}
+
+.error-msg {
+    color: #e74c3c;
+    font-size: 0.9em;
+    display: block;
+    margin-top: -10px;
+    margin-bottom: 10px;
+}
+
+
+.formulario-alumno small {
+    color: #666;
+    font-size: 0.9em;
+    display: block;
+    margin-top: -10px;
+    margin-bottom: 10px;
+}
+.estado-pagado {
+    background: #d4edda;
+    color: #155724;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 0.9em;
+}
+
+.estado-pendiente {
+    background: #fff3cd;
+    color: #856404;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 0.9em;
+}
+
+.estado-vencido {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 0.9em;
+}
+
+.boton-pequeno {
+    padding: 4px 8px;
+    font-size: 0.9em;
+}

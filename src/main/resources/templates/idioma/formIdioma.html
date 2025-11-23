@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+<h2 th:text="${idioma.id == null} ? 'Registrar nuevo idioma' : 'Editar idioma'"></h2>
+
+<form th:action="@{/idiomas/guardar}" th:object="${idioma}" method="post">
+<input type="hidden" th:field="*{id}" />
+
+<label>Nombre:</label>
+<input type="text" th:field="*{nombre}" required />
+<span th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="error-msg"></span>
+
+<div class="acciones">
+<button type="submit">Guardar</button>
+<a th:href="@{/idiomas}" class="boton cancelar">Cancelar</a>
+</div>
+</form>
+</div>
+</body>
+</html>

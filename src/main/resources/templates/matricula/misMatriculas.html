@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+    <!-- Información del alumno verificado -->
+    <div style="background: #d4edda; border: 1px solid #c3e6cb; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
+        <h3 style="color: #155724; margin-top: 0;">
+            ✓ Bienvenido/a, <span th:text="${alumno.nombres + ' ' + alumno.apellidos}"></span>
+        </h3>
+        <p style="color: #155724; margin-bottom: 0;">
+            <strong>Email:</strong> <span th:text="${alumno.email}"></span> |
+            <strong>DNI:</strong> <span th:text="${alumno.dni}"></span>
+        </p>
+    </div>
+
+    <h2>Mis Matrículas</h2>
+
+    <!-- Botón para crear nueva matrícula -->
+    <div style="margin-bottom: 20px;">
+        <a th:href="@{/matriculas/nuevo-con-alumno/{id}(id=${alumno.id})}" class="boton">
+            Crear Nueva Matrícula
+        </a>
+        <a th:href="@{/notas/mis-notas/{id}(id=${alumno.id})}" class="boton" style="background-color: #17a2b8; margin-left: 10px;">
+            Ver Mis Notas
+        </a>
+    </div>
+
+    <!-- Mensaje cuando no hay matrículas -->
+    <div th:if="${#lists.isEmpty(listaMatriculas)}" style="text-align: center; padding: 40px; color: #6c757d;">
+        <h3>📚 No tienes matrículas registradas</h3>
+        <p>Haz clic en "Crear Nueva Matrícula" para registrar tu primera matrícula</p>
+    </div>
+
+    <!-- Tabla de matrículas -->
+    <table th:unless="${#lists.isEmpty(listaMatriculas)}">
+        <thead>
+            <tr>
+                <th>Ciclo</th>
+                <th>Idioma</th>
+                <th>Nivel</th>
+                <th>Modalidad</th>
+                <th>Grupo</th>
+                <th>Fecha Matrícula</th>
+                <th>Nota Final</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="matricula : ${listaMatriculas}">
+                <td th:text="${'Ciclo ' + matricula.ciclo.numero}"></td>
+                <td th:text="${matricula.ciclo.idioma.nombre}"></td>
+                <td th:text="${matricula.ciclo.nivel.nombre}"></td>
+                <td th:text="${matricula.ciclo.modalidad.nombre}"></td>
+                <td th:text="${matricula.ciclo.grupo}"></td>
+                <td th:text="${#temporals.format(matricula.fechaMatricula, 'dd/MM/yyyy')}"></td>
+                <td th:text="${matricula.notaFinal != null ? matricula.notaFinal : 'Pendiente'}"></td>
+                <td>
+                    <span th:text="${matricula.estado}"
+                          th:class="${matricula.estado == 'Completado'} ? 'estado-completado' : (${matricula.estado == 'Activo'} ? 'estado-activo' : 'estado-inactivo')">
+                    </span>
+                </td>
+                <td>
+                    <a th:href="@{/notas/mis-notas/{id}(id=${alumno.id})}" class="boton boton-pequeno">
+                        Ver Notas
+                    </a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Resumen -->
+    <div th:unless="${#lists.isEmpty(listaMatriculas)}" style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 5px;">
+        <h4>📊 Resumen</h4>
+        <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+            <div>
+                <strong>Total de matrículas:</strong>
+                <span th:text="${#lists.size(listaMatriculas)}"></span>
+            </div>
+            <div>
+                <strong>Matrículas activas:</strong>
+                <span th:text="${matriculasActivas}" style="color: #28a745; font-weight: bold;"></span>
+            </div>
+            <div>
+                <strong>Matrículas completadas:</strong>
+                <span th:text="${matriculasCompletadas}" style="color: #007bff; font-weight: bold;"></span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

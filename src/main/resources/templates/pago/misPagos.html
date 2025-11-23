@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+    <!-- Información del alumno verificado -->
+    <div style="background: #d4edda; border: 1px solid #c3e6cb; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
+        <h3 style="color: #155724; margin-top: 0;">
+            ✓ Bienvenido/a, <span th:text="${alumno.nombres + ' ' + alumno.apellidos}"></span>
+        </h3>
+        <p style="color: #155724; margin-bottom: 0;">
+            <strong>Email:</strong> <span th:text="${alumno.email}"></span> |
+            <strong>DNI:</strong> <span th:text="${alumno.dni}"></span>
+        </p>
+    </div>
+
+    <h2>Mis Pagos</h2>
+
+    <!-- Botón para crear nuevo pago -->
+    <div style="margin-bottom: 20px;">
+        <a th:href="@{/pagos/nuevo(alumnoId=${alumno.id})}" class="boton">
+            Crear Nuevo Pago
+        </a>
+    </div>
+
+    <!-- Mensaje cuando no hay pagos -->
+    <div th:if="${#lists.isEmpty(listaPagos)}" style="text-align: center; padding: 40px; color: #6c757d;">
+        <h3>No tienes pagos registrados</h3>
+        <p>Haz clic en "Crear Nuevo Pago" para registrar tu primer pago</p>
+    </div>
+
+    <!-- Tabla de pagos -->
+    <table th:unless="${#lists.isEmpty(listaPagos)}">
+        <thead>
+            <tr>
+                <th>Fecha de Pago</th>
+                <th>Tarifa</th>
+                <th>Monto</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="pago : ${listaPagos}">
+                <td th:text="${#temporals.format(pago.fechaPago, 'dd/MM/yyyy')}"></td>
+                <td th:text="${pago.tarifa.tipoEstudiante + ' - ' + pago.tarifa.modalidad}"></td>
+                <td th:text="'S/ ' + ${pago.tarifa.monto}"></td>
+                <td>
+                    <span th:text="${pago.estado}" 
+                          th:class="${pago.estado == 'PAGADO'} ? 'estado-pagado' : (${pago.estado == 'PENDIENTE'} ? 'estado-pendiente' : 'estado-vencido')">
+                    </span>
+                </td>
+                <td>
+                    <span class="boton boton-pequeno">Ver</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Resumen -->
+    <div th:unless="${#lists.isEmpty(listaPagos)}" style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 5px;">
+        <h4>Resumen</h4>
+        <p>
+            <strong>Total de pagos:</strong> 
+            <span th:text="${#lists.size(listaPagos)}"></span>
+        </p>
+        <p>
+            <strong>Pagos pendientes:</strong>
+            <span th:text="${pagosPendientes}"></span>
+        </p>
+        <p>
+            <strong>Pagos completados:</strong>
+            <span th:text="${pagosCompletados}"></span>
+        </p>
+    </div>
+</div>
+</body>
+</html>

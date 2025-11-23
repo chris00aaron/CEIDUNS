@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Pagos</h2>
+<a th:href="@{/pagos/nuevo}" class="boton">Agregar Pago</a>
+
+<table>
+<thead>
+<tr>
+<th>Alumno</th>
+<th>Tarifa</th>
+<th>Fecha</th>
+<th>Estado</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="pago : ${listaPagos}">
+<td th:text="${pago.alumno.nombres + ' ' + pago.alumno.apellidos}"></td>
+<td th:text="${pago.tarifa.tipoEstudiante + ' - ' + pago.tarifa.modalidad + ' - ' + pago.tarifa.condicion + ' - S/ ' + pago.tarifa.monto}"></td>
+<td th:text="${pago.fechaPago}"></td>
+<td th:text="${pago.estado}"></td>
+<td>
+<a th:href="@{/pagos/editar/{id}(id=${pago.id})}" class="boton">Editar</a>
+<a th:href="@{/pagos/eliminar/{id}(id=${pago.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar este pago?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

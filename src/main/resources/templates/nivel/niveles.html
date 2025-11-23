@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Niveles</h2>
+<a th:href="@{/niveles/nuevo}" class="boton">Agregar Nivel</a>
+
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="nivel : ${listaNiveles}">
+<td th:text="${nivel.nombre}"></td>
+<td>
+<a th:href="@{/niveles/editar/{id}(id=${nivel.id})}" 
+   sec:authorize="hasRole('ADMIN')"
+   class="boton">Editar</a>
+<a th:href="@{/niveles/eliminar/{id}(id=${nivel.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar este nivel?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

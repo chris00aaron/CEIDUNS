@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+    <h2 th:text="${matricula.id == null} ? 'Registrar nueva matrícula' : 'Editar matrícula'"></h2>
+
+    <form th:action="@{/matriculas/guardar}" th:object="${matricula}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <!-- Campo de Alumno -->
+        <label>Alumno:</label>
+        <div th:if="${alumnoFijo}">
+            <!-- Mostrar como texto cuando está fijo -->
+            <input type="text" th:value="${matricula.alumno.nombres + ' ' + matricula.alumno.apellidos}" 
+                   readonly style="background-color: #f8f9fa; border: 1px solid #ced4da;" />
+            <!-- Campo oculto para enviar el ID -->
+            <input type="hidden" th:field="*{alumno.id}" />
+        </div>
+        <select th:unless="${alumnoFijo}" th:field="*{alumno.id}" required>
+            <option value="">-- Seleccionar Alumno --</option>
+            <option th:each="alumno : ${alumnos}"
+                    th:value="${alumno.id}"
+                    th:text="${alumno.nombres + ' ' + alumno.apellidos}">
+            </option>
+        </select>
+        <span th:if="${#fields.hasErrors('alumno')}" th:errors="*{alumno}" class="error-msg"></span>
+
+        <!-- Campo de Ciclo -->
+        <label>Ciclo:</label>
+        <select th:field="*{ciclo.id}" required>
+            <option value="">-- Seleccionar Ciclo --</option>
+            <option th:each="c : ${ciclos}" th:value="${c.id}"
+                    th:text="${'Ciclo ' + c.numero + ' - Grupo ' + c.grupo + ' (' + c.idioma.nombre + ' - ' + c.nivel.nombre + ')'}">
+            </option>
+        </select>
+        <span th:if="${#fields.hasErrors('ciclo')}" th:errors="*{ciclo}" class="error-msg"></span>
+
+        <!-- Campo de Pago -->
+        <label>Pago:</label>
+        <select th:field="*{pago.id}" required>
+            <option value="">-- Seleccionar Pago --</option>
+            <option th:each="p : ${pagos}" th:value="${p.id}"
+                    th:text="${'Pago del ' + #temporals.format(p.fechaPago, 'dd/MM/yyyy') + ' - S/ ' + p.tarifa.monto + ' (' + p.estado + ')'}">
+            </option>
+        </select>
+        <span th:if="${#fields.hasErrors('pago')}" th:errors="*{pago}" class="error-msg"></span>
+
+        <!-- Fecha de Matrícula -->
+        <label>Fecha de Matrícula:</label>
+        <input type="date" th:field="*{fechaMatricula}" required />
+        <span th:if="${#fields.hasErrors('fechaMatricula')}" th:errors="*{fechaMatricula}" class="error-msg"></span>
+
+        <!-- Estado -->
+        <label>Estado:</label>
+        <select th:field="*{estado}" required>
+            <option value="">-- Seleccionar Estado --</option>
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+            <option value="Completado">Completado</option>
+            <option value="Abandonado">Abandonado</option>
+        </select>
+        <span th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}" class="error-msg"></span>
+
+        <!-- Nota Final (solo para admin/secretaria o cuando se edita) -->
+        <div th:if="${!alumnoFijo or matricula.id != null}">
+            <label>Nota Final:</label>
+            <input type="number" step="0.1" min="0" max="20" th:field="*{notaFinal}" />
+            <span th:if="${#fields.hasErrors('notaFinal')}" th:errors="*{notaFinal}" class="error-msg"></span>
+        </div>
+
+        <!-- Botones -->
+        <div class="acciones">
+            <button type="submit">Guardar</button>
+            <a th:href="@{/matriculas}" class="boton cancelar" 
+               sec:authorize="hasAnyRole('ADMIN', 'SECRETARIA')">Cancelar</a>
+            <a th:href="@{/matriculas/mis-matriculas/{id}(id=${matricula.alumno.id})}" 
+               class="boton cancelar" 
+               sec:authorize="hasRole('ALUMNO')" 
+               th:if="${matricula.alumno != null}">Cancelar</a>
+        </div>
+    </form>
+
+    <!-- Información para alumnos -->
+    <div th:if="${alumnoFijo}" style="margin-top: 30px; padding: 15px; background: #d1ecf1; border-left: 4px solid #bee5eb; color: #0c5460;">
+        <h4>Información importante:</h4>
+        <ul>
+            <li>Solo puedes usar tus propios pagos registrados</li>
+            <li>La nota final será asignada por el profesor al finalizar el ciclo</li>
+            <li>Asegúrate de seleccionar el ciclo correcto según tu nivel de idioma</li>
+            <li>El pago seleccionado debe estar en estado "PAGADO" para completar la matrícula</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

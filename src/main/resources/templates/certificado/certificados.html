@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Certificados - CEIDUNS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container-fluid mt-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h2><i class="fas fa-certificate"></i> Gestión de Certificados</h2>
+                        <p class="mb-0">Panel de administración y seguimiento de certificados digitales</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mensajes -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filtros y Acciones -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-filter"></i> Filtros de Búsqueda</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="get" th:action="@{/certificados}">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="form-label">Alumno:</label>
+                                    <input type="text" class="form-control" name="alumno" 
+                                           th:value="${param.alumno}" placeholder="Nombre o email">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Ciclo:</label>
+                                    <select class="form-select" name="ciclo">
+                                        <option value="">Todos</option>
+                                        <option th:each="ciclo : ${ciclos}" 
+                                                th:value="${ciclo.id}"
+                                                th:text="'Ciclo ' + ${ciclo.numero} + ' - ' + ${ciclo.idioma.nombre}"
+                                                th:selected="${param.ciclo == ciclo.id.toString()}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Estado:</label>
+                                    <select class="form-select" name="estado">
+                                        <option value="">Todos</option>
+                                        <option value="Válido" th:selected="${param.estado == 'Válido'}">Válido</option>
+                                        <option value="Revocado" th:selected="${param.estado == 'Revocado'}">Revocado</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha desde:</label>
+                                    <input type="date" class="form-control" name="fechaDesde" 
+                                           th:value="${param.fechaDesde}">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">&nbsp;</label>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-search"></i> Buscar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-tools"></i> Acciones Rápidas</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="/certificados/verificar" class="btn btn-info btn-sm mb-2 w-100">
+                            <i class="fas fa-shield-alt"></i> Verificador Público
+                        </a>
+                        <a href="/ciclos" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-graduation-cap"></i> Ir a Ciclos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-certificate fa-2x mb-2"></i>
+                        <h4 th:text="${totalCertificados ?: 0}">0</h4>
+                        <small>Total Certificados</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+                        <h4 th:text="${certificadosValidos ?: 0}">0</h4>
+                        <small>Válidos</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-ban fa-2x mb-2"></i>
+                        <h4 th:text="${certificadosRevocados ?: 0}">0</h4>
+                        <small>Revocados</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calendar fa-2x mb-2"></i>
+                        <h4 th:text="${certificadosEsteMes ?: 0}">0</h4>
+                        <small>Este Mes</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Certificados -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-list"></i> Certificados Emitidos</h5>
+                        <span class="badge bg-secondary" th:text="${totalCertificados ?: 0} + ' certificados'"></span>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(listaCertificados)}" class="text-center p-5">
+                            <i class="fas fa-certificate fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No se encontraron certificados</h5>
+                            <p class="text-muted">Ajusta los filtros de búsqueda o verifica que existan certificados generados.</p>
+                        </div>
+
+                        <div th:if="${not #lists.isEmpty(listaCertificados)}" class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Alumno</th>
+                                        <th>Ciclo</th>
+                                        <th>Promedio</th>
+                                        <th>Código</th>
+                                        <th>Fecha</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="cert : ${listaCertificados}">
+                                        <td>
+                                            <div>
+                                                <strong th:text="${cert.matricula.alumno.nombres + ' ' + cert.matricula.alumno.apellidos}"></strong>
+                                                <br>
+                                                <small class="text-muted" th:text="${cert.matricula.alumno.email}"></small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong th:text="'Ciclo ' + ${cert.matricula.ciclo.numero}"></strong>
+                                                <br>
+                                                <small th:text="${cert.matricula.ciclo.idioma.nombre + ' - ' + cert.matricula.ciclo.nivel.nombre}"></small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${cert.promedioFinal >= 14} ? 'bg-success' : (${cert.promedioFinal >= 11} ? 'bg-warning' : 'bg-danger')"
+                                                  th:text="${cert.promedioFinal} + '/20'">
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <code style="font-size: 11px; word-break: break-all;" 
+                                                  th:text="${cert.codigoCertificado}"></code>
+                                        </td>
+                                        <td>
+                                            <small th:text="${#temporals.format(cert.fechaGeneracion, 'dd/MM/yyyy')}"></small>
+                                            <br>
+                                            <small class="text-muted" th:text="${#temporals.format(cert.fechaGeneracion, 'HH:mm')}"></small>
+                                        </td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${cert.estado == 'Válido'} ? 'bg-success' : 'bg-danger'"
+                                                  th:text="${cert.estado}">
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a th:href="@{'/certificados/detalle/' + ${cert.id}}" 
+                                                   class="btn btn-outline-primary btn-sm" title="Ver Detalle">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <!-- CAMBIO AQUÍ: usar data-* en lugar de onclick -->
+                                                <button type="button" class="btn btn-outline-info btn-sm btn-verificar" 
+                                                        title="Verificar" 
+                                                        th:data-codigo="${cert.codigoCertificado}">
+                                                    <i class="fas fa-shield-alt"></i>
+                                                </button>
+                                                <!-- CAMBIO AQUÍ: usar data-* en lugar de onclick -->
+                                                <button th:if="${cert.estado == 'Válido'}" 
+                                                        sec:authorize="hasRole('ADMIN')"
+                                                        type="button" class="btn btn-outline-danger btn-sm btn-revocar" 
+                                                        title="Revocar"
+                                                        th:data-id="${cert.id}">
+                                                    <i class="fas fa-ban"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Paginación -->
+						<nav th:if="${totalPaginas > 1}" class="mt-3">
+						    <ul class="pagination justify-content-center">
+						        <li class="page-item" th:classappend="${paginaActual == 0} ? 'disabled'">
+						            <a class="page-link" 
+						               th:href="@{/certificados(page=${paginaActual - 1}, alumno=${param.alumno}, ciclo=${param.ciclo}, estado=${param.estado}, fechaDesde=${param.fechaDesde})}">
+						               Anterior
+						            </a>
+						        </li>
+						        <li th:each="i : ${#numbers.sequence(0, totalPaginas - 1)}" 
+						            class="page-item" th:classappend="${i == paginaActual} ? 'active'">
+						            <a class="page-link" 
+						               th:href="@{/certificados(page=${i}, alumno=${param.alumno}, ciclo=${param.ciclo}, estado=${param.estado}, fechaDesde=${param.fechaDesde})}" 
+						               th:text="${i + 1}">1</a>
+						        </li>
+						        <li class="page-item" th:classappend="${paginaActual >= totalPaginas - 1} ? 'disabled'">
+						            <a class="page-link" 
+						               th:href="@{/certificados(page=${paginaActual + 1}, alumno=${param.alumno}, ciclo=${param.ciclo}, estado=${param.estado}, fechaDesde=${param.fechaDesde})}">
+						               Siguiente
+						            </a>
+						        </li>
+						    </ul>
+						</nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div class="modal fade" id="modalConfirmacion" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Acción</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="mensajeConfirmacion">¿Estás seguro de realizar esta acción?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="btnConfirmar">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // CAMBIO AQUÍ: Event listeners en lugar de funciones onclick directas
+        document.addEventListener('DOMContentLoaded', function() {
+            // Botones de verificar
+            document.querySelectorAll('.btn-verificar').forEach(button => {
+                button.addEventListener('click', function() {
+                    const codigo = this.getAttribute('data-codigo');
+                    verificarCertificado(codigo);
+                });
+            });
+            
+            // Botones de revocar
+            document.querySelectorAll('.btn-revocar').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    revocarCertificado(id);
+                });
+            });
+        });
+
+        function verificarCertificado(codigo) {
+            window.open('/certificados/verificar?codigoCertificado=' + codigo, '_blank');
+        }
+
+        function revocarCertificado(id) {
+            document.getElementById('mensajeConfirmacion').textContent = 
+                '¿Estás seguro de revocar este certificado? Esta acción no se puede deshacer.';
+            
+            document.getElementById('btnConfirmar').onclick = function() {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/certificados/revocar/' + id;
+                document.body.appendChild(form);
+                form.submit();
+            };
+            
+            new bootstrap.Modal(document.getElementById('modalConfirmacion')).show();
+        }
+
+        // Auto-refresh cada 30 segundos si hay nuevos certificados
+        setInterval(function() {
+            const url = new URL(window.location);
+            url.searchParams.set('refresh', 'true');
+            
+            fetch(url.toString())
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const newDoc = parser.parseFromString(html, 'text/html');
+                    const newTotal = newDoc.querySelector('.badge.bg-secondary').textContent;
+                    const currentTotal = document.querySelector('.badge.bg-secondary').textContent;
+                    
+                    if (newTotal !== currentTotal) {
+                        location.reload();
+                    }
+                })
+                .catch(() => {
+                    // Silenciar errores de red
+                });
+        }, 30000);
+    </script>
+</body>
+</html>

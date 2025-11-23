@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+
+<h2>Bienvenido a CEIDUNS</h2>
+<p>Este es tu panel principal.</p>
+
+<!-- Panel para ADMIN -->
+<div sec:authorize="hasRole('ADMIN')" class="dashboard-section" data-role="admin">
+<h3>Panel de Administración</h3>
+<div class="botones-admin">
+<!-- Gestión de Usuarios -->
+<a th:href="@{/alumnos}" class="boton">Gestionar Alumnos</a>
+<a th:href="@{/profesores}" class="boton">Gestionar Profesores</a>
+
+<!-- Gestión Académica -->
+<a th:href="@{/ciclos}" class="boton">Gestionar Ciclos</a>
+<a th:href="@{/matriculas}" class="boton">Gestionar Matrículas</a>
+<a th:href="@{/notas}" class="boton">Gestionar Notas</a>
+
+<!-- Administración -->
+<a th:href="@{/pagos}" class="boton">Gestionar Pagos</a>
+<a th:href="@{/tarifas}" class="boton">Configurar Tarifas</a>
+<a th:href="@{/aulas}" class="boton">Gestionar Aulas</a>
+<a th:href="@{/horarios}" class="boton">Gestionar Horarios</a>
+
+<!-- Configuraciones -->
+<a th:href="@{/modalidades}" class="boton">Modalidades</a>
+<a th:href="@{/niveles}" class="boton">Niveles</a>
+<a th:href="@{/idiomas}" class="boton">Idiomas</a>
+<a th:href="@{/tipoestudiantes}" class="boton">Tipos de Estudiante</a>
+<a th:href="@{/tiponotas}" class="boton">Tipos de Nota</a>
+</div>
+</div>
+
+<!-- Panel para SECRETARIA -->
+<div sec:authorize="hasRole('SECRETARIA')" class="dashboard-section" data-role="secretaria">
+<h3>Panel de Secretaría</h3>
+<div class="botones-secretaria">
+<!-- Gestión de Estudiantes -->
+<a th:href="@{/alumnos}" class="boton">Gestionar Alumnos</a>
+<a th:href="@{/alumnos/nuevo}" class="boton">Registrar Alumno</a>
+
+<!-- Gestión Académica -->
+<a th:href="@{/ciclos}" class="boton">Gestionar Ciclos</a>
+<a th:href="@{/matriculas}" class="boton">Gestionar Matrículas</a>
+<a th:href="@{/matriculas/nuevo}" class="boton">Nueva Matrícula</a>
+
+<!-- Gestión de Profesores -->
+<a th:href="@{/profesores}" class="boton">Gestionar Profesores</a>
+
+<!-- Administración -->
+<a th:href="@{/pagos}" class="boton">Gestionar Pagos</a>
+<a th:href="@{/aulas}" class="boton">Gestionar Aulas</a>
+<a th:href="@{/horarios}" class="boton">Gestionar Horarios</a>
+
+<!-- Solo lectura de configuraciones -->
+<a th:href="@{/tarifas}" class="boton">Ver Tarifas</a>
+</div>
+</div>
+
+<!-- Panel para PROFESOR -->
+<div sec:authorize="hasRole('PROFESOR')" class="dashboard-section" data-role="profesor">
+<h3>Panel de Docente</h3>
+<div class="botones-profesor">
+<!-- Acceso específico para profesores según configuración -->
+<a th:href="@{/ciclos/verificar-identidad}" class="boton">Mis Ciclos</a>
+<a th:href="@{/notas}" class="boton">Ver Notas (Solo Lectura)</a>
+
+<!-- Consultas permitidas -->
+<a th:href="@{/modalidades}" class="boton">Ver Modalidades</a>
+<a th:href="@{/niveles}" class="boton">Ver Niveles</a>
+<a th:href="@{/idiomas}" class="boton">Ver Idiomas</a>
+</div>
+</div>
+
+<!-- Panel para ALUMNO -->
+<div sec:authorize="hasRole('ALUMNO')" class="dashboard-section" data-role="alumno">
+<h3>Panel de Alumno</h3>
+<div class="botones-alumno">
+<!-- Acceso específico para alumnos según configuración -->
+<a th:href="@{/notas/verificar-identidad}" class="boton">Ver Mis Notas</a>
+<a th:href="@{/pagos/verificar-identidad}" class="boton">Mis Pagos</a>
+<a th:href="@{/matriculas/verificar-identidad}" class="boton">Mis Matrículas</a>
+
+<!-- Puede crear nuevas matrículas y pagos -->
+<a th:href="@{/matriculas/nuevo}" class="boton">Nueva Matrícula</a>
+<a th:href="@{/pagos/nuevo}" class="boton">Realizar Pago</a>
+
+<!-- Consultas permitidas -->
+<a th:href="@{/modalidades}" class="boton">Ver Modalidades</a>
+<a th:href="@{/niveles}" class="boton">Ver Niveles</a>
+<a th:href="@{/tarifas}" class="boton">Ver Tarifas</a>
+</div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+<h2 th:text="${modalidad.id == null} ? 'Registrar nueva modalidad' : 'Editar modalidad'"></h2>
+
+<form th:action="@{/modalidades/guardar}" th:object="${modalidad}" method="post">
+<input type="hidden" th:field="*{id}" />
+
+<label>Nombre:</label>
+<input type="text" th:field="*{nombre}" required />
+<span th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="error-msg"></span>
+
+<div class="acciones">
+<button type="submit">Guardar</button>
+<a th:href="@{/modalidades}" class="boton cancelar">Cancelar</a>
+</div>
+</form>
+</div>
+</body>
+</html>

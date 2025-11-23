@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+    <h2>Verificar tu identidad</h2>
+    <p>Para acceder a tus matrículas, primero debes verificar tu identidad ingresando tu email registrado:</p>
+
+    <!-- Mostrar mensaje de error si existe -->
+    <div th:if="${error}" class="error-msg" style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+        <span th:text="${error}"></span>
+    </div>
+
+    <form th:action="@{/matriculas/verificar-identidad}" method="post">
+        <div style="margin-bottom: 20px;">
+            <label for="email">Tu email:</label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="ejemplo@correo.com"
+                   required
+                   style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px;" />
+        </div>
+
+        <div class="acciones">
+            <button type="submit" style="background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+                Verificar y Acceder
+            </button>
+            <a th:href="@{/}" class="boton cancelar" style="margin-left: 10px;">Cancelar</a>
+        </div>
+    </form>
+
+    <div style="margin-top: 30px; padding: 15px; background: #d1ecf1; border-left: 4px solid #bee5eb; color: #0c5460;">
+        <h4>Información importante:</h4>
+        <ul>
+            <li>Debes usar el mismo email con el que te registraste en el sistema</li>
+            <li>Si no recuerdas tu email, contacta con la secretaría</li>
+            <li>Solo podrás ver y gestionar tus propias matrículas</li>
+            <li>Una vez verificado, podrás crear nuevas matrículas usando tus pagos disponibles</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

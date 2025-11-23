@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+<h2 th:text="${nota.id == null} ? 'Registrar nueva nota' : 'Editar nota'"></h2>
+
+<form th:action="@{/notas/guardar}" th:object="${nota}" method="post">
+<input type="hidden" th:field="*{id}" />
+
+<label>Matrícula:</label>
+<select th:field="*{matricula}" required>
+<option value="">-- Seleccionar Matrícula --</option>
+<option th:each="m : ${matriculas}" th:value="${m.id}" 
+        th:text="${'ID: ' + m.id + ' - ' + m.alumno.nombres + ' ' + m.alumno.apellidos + ' (Ciclo ' + m.ciclo.numero + ')'}"></option>
+</select>
+<span th:if="${#fields.hasErrors('matricula')}" th:errors="*{matricula}" class="error-msg"></span>
+
+<label>Tipo de Nota:</label>
+<select th:field="*{tipoNota}" required>
+<option value="">-- Seleccionar Tipo de Nota --</option>
+<option th:each="t : ${tiposNota}" th:value="${t.id}" 
+        th:text="${t.nombre + ' (Peso: ' + t.peso + '%)'}"></option>
+</select>
+<span th:if="${#fields.hasErrors('tipoNota')}" th:errors="*{tipoNota}" class="error-msg"></span>
+
+<label>Valor:</label>
+<input type="number" step="0.01" min="0" max="20" th:field="*{valor}" required />
+<span th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}" class="error-msg"></span>
+<small style="color: #666; font-size: 0.9em;">Ingrese una nota entre 0 y 20</small>
+
+<div class="acciones">
+<button type="submit">Guardar</button>
+<a th:href="@{/notas}" class="boton cancelar">Cancelar</a>
+</div>
+</form>
+</div>
+</body>
+</html>

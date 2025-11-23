@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+    <!-- Información del ciclo -->
+    <div style="background: #e7f3ff; border: 1px solid #b6d7ff; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
+        <h3 style="color: #004085; margin-top: 0;">
+            📚 <span th:text="${'Ciclo ' + ciclo.numero + ' - ' + ciclo.idioma.nombre + ' (' + ciclo.nivel.nombre + ')'}"></span>
+        </h3>
+        <div style="color: #004085;">
+            <strong>Grupo:</strong> <span th:text="${ciclo.grupo}"></span> |
+            <strong>Modalidad:</strong> <span th:text="${ciclo.modalidad.nombre}"></span> |
+            <strong>Horario:</strong> <span th:text="${ciclo.horario.turno + ' - ' + ciclo.horario.dias}"></span>
+        </div>
+    </div>
+
+    <h2>Alumnos del Ciclo</h2>
+
+    <!-- Mensajes -->
+    <div th:if="${success}" style="background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+        <span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}" style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- Mensaje cuando no hay alumnos -->
+    <div th:if="${#lists.isEmpty(matriculas)}" style="text-align: center; padding: 40px; color: #6c757d;">
+        <h3>👥 No hay alumnos matriculados en este ciclo</h3>
+        <p>Los alumnos aparecerán aquí cuando se matriculen en este ciclo</p>
+    </div>
+
+    <!-- Lista de alumnos -->
+    <div th:unless="${#lists.isEmpty(matriculas)}">
+        <div th:each="matricula : ${matriculas}" style="border: 1px solid #dee2e6; border-radius: 8px; margin-bottom: 20px; padding: 20px; background: #fff;">
+            
+            <!-- Información del alumno -->
+            <div style="background: #f8f9fa; border-radius: 5px; padding: 15px; margin-bottom: 15px;">
+                <h4 style="color: #495057; margin-top: 0;">
+                    👨‍🎓 <span th:text="${matricula.alumno.nombres + ' ' + matricula.alumno.apellidos}"></span>
+                </h4>
+                <div style="color: #6c757d; font-size: 0.9em;">
+                    <strong>Email:</strong> <span th:text="${matricula.alumno.email}"></span> |
+                    <strong>DNI:</strong> <span th:text="${matricula.alumno.dni}"></span> |
+                    <strong>Estado Matrícula:</strong> <span th:text="${matricula.estado}"></span>
+                </div>
+            </div>
+
+            <!-- Notas existentes -->
+            <div th:if="${notasPorMatricula[matricula.id] != null and !#lists.isEmpty(notasPorMatricula[matricula.id])}">
+                <h5>📝 Notas Registradas:</h5>
+                <table style="margin-bottom: 15px; font-size: 0.9em;">
+                    <thead>
+                        <tr style="background: #e9ecef;">
+                            <th>Tipo de Nota</th>
+                            <th>Peso</th>
+                            <th>Valor</th>
+                            <th>Contribución</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="nota : ${notasPorMatricula[matricula.id]}">
+                            <td th:text="${nota.tipoNota.nombre}"></td>
+                            <td th:text="${nota.tipoNota.peso * 100 + '%'}"></td>
+                            <td>
+                                <span th:text="${nota.valor}"
+                                      th:style="${nota.valor >= 14} ? 'color: #28a745; font-weight: bold;' : (${nota.valor >= 11} ? 'color: #ffc107; font-weight: bold;' : 'color: #dc3545; font-weight: bold;')">
+                                </span>
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(nota.valor * nota.tipoNota.peso, 1, 2)}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Formulario para agregar nueva nota -->
+            <div style="background: #f1f3f4; border-radius: 5px; padding: 15px;">
+                <h5>➕ Agregar Nueva Nota:</h5>
+                <form th:action="@{/ciclos/agregar-nota}" method="post" style="display: flex; gap: 10px; align-items: end; flex-wrap: wrap;">
+                    <input type="hidden" name="matriculaId" th:value="${matricula.id}" />
+                    
+                    <div>
+                        <label style="font-size: 0.9em; display: block; margin-bottom: 5px;">Tipo de Nota:</label>
+                        <select name="tipoNotaId" required style="padding: 6px; border: 1px solid #ced4da; border-radius: 4px;">
+                            <option value="">-- Seleccionar --</option>
+                            <option th:each="tipo : ${tiposNota}" 
+                                    th:value="${tipo.id}" 
+                                    th:text="${tipo.nombre + ' (' + tipo.peso*100 + '%)'}">
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label style="font-size: 0.9em; display: block; margin-bottom: 5px;">Valor (0-20):</label>
+                        <input type="number" name="valor" step="0.1" min="0" max="20" required 
+                               style="padding: 6px; border: 1px solid #ced4da; border-radius: 4px; width: 100px;" />
+                    </div>
+                    
+                    <button type="submit" style="background: #007bff; color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer;">
+                        Agregar Nota
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón para regresar -->
+    <div style="margin-top: 20px;">
+        <a th:href="@{/ciclos/mis-ciclos/{id}(id=${ciclo.profesor.id})}" class="boton">
+            ← Volver a Mis Ciclos
+        </a>
+    </div>
+
+    <!-- Leyenda de calificaciones -->
+    <div style="margin-top: 30px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+        <h5>📋 Leyenda de Calificaciones:</h5>
+        <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-top: 10px;">
+            <span style="color: #28a745;">✅ Aprobado: 14-20 puntos</span>
+            <span style="color: #ffc107;">⚠️ Regular: 11-13 puntos</span>
+            <span style="color: #dc3545;">❌ Desaprobado: 0-10 puntos</span>
+        </div>
+        <p style="margin-top: 10px; font-size: 0.9em; color: #6c757d;">
+            <strong>Nota:</strong> El promedio final se calcula automáticamente según el peso de cada tipo de evaluación.
+        </p>
+    </div>
+</div>
+</body>
+</html>

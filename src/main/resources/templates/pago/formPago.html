@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+    <h2 th:text="${pago.id == null} ? 'Registrar nuevo pago' : 'Editar pago'"></h2>
+
+    <form th:action="@{/pagos/guardar}" th:object="${pago}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <!-- Campo de Alumno -->
+        <label>Alumno:</label>
+		<select th:field="*{alumno.id}" required>
+		    <option th:each="alumno : ${alumnos}" 
+		            th:value="${alumno.id}" 
+		            th:text="${alumno.nombres + ' ' + alumno.apellidos}">
+		    </option>
+		</select>
+        <span th:if="${#fields.hasErrors('alumno')}" th:errors="*{alumno}" class="error-msg"></span>
+
+        <!-- Campo de Tarifa -->
+        <label>Tarifa:</label>
+		<select th:field="*{tarifa.id}" required>
+		    <option th:each="tarifa : ${tarifas}" 
+		            th:value="${tarifa.id}" 
+		            th:text="${tarifa.tipoEstudiante + ' - ' + tarifa.modalidad + ' - ' + tarifa.condicion + ' - S/ ' + tarifa.monto}">
+		    </option>
+		</select>
+        <span th:if="${#fields.hasErrors('tarifa')}" th:errors="*{tarifa}" class="error-msg"></span>
+
+        <!-- Fecha de pago -->
+        <label>Fecha de pago:</label>
+        <input type="date" th:field="*{fechaPago}" required />
+        <span th:if="${#fields.hasErrors('fechaPago')}" th:errors="*{fechaPago}" class="error-msg"></span>
+
+        <!-- Estado -->
+        <label>Estado:</label>
+        <input type="text" th:field="*{estado}" required />
+        <span th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}" class="error-msg"></span>
+
+        <!-- Botones -->
+        <div class="acciones">
+            <button type="submit">Guardar</button>
+            <a th:href="@{/pagos}" class="boton cancelar">Cancelar</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

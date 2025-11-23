@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Tipos de Estudiante</h2>
+<a th:href="@{/tipoestudiantes/nuevo}" class="boton">Agregar Tipo de Estudiante</a>
+
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="tipo : ${listaTipoEstudiantes}">
+<td th:text="${tipo.tipo}"></td>
+<td>
+<a th:href="@{/tipoestudiantes/editar/{id}(id=${tipo.id})}" 
+   sec:authorize="hasRole('ADMIN')"
+   class="boton">Editar</a>
+<a th:href="@{/tipoestudiantes/eliminar/{id}(id=${tipo.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar este tipo de estudiante?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

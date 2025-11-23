@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Certificados - CEIDUNS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h2><i class="fas fa-certificate"></i> Mis Certificados</h2>
+                        <p class="mb-0">
+                            <strong th:text="${alumno.nombres + ' ' + alumno.apellidos}"></strong>
+                            | <span th:text="${alumno.email}"></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mensajes -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Lista de Certificados -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header">
+                        <h5><i class="fas fa-list"></i> Certificados Obtenidos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(listaCertificados)}" class="text-center p-5">
+                            <i class="fas fa-certificate fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No tienes certificados aún</h5>
+                            <p class="text-muted">Los certificados se generan automáticamente al completar todos los ciclos.</p>
+                        </div>
+
+                        <div th:if="${not #lists.isEmpty(listaCertificados)}">
+                            <div class="row">
+                                <div th:each="cert : ${listaCertificados}" class="col-md-6 col-lg-4 mb-4">
+                                    <div class="card border-success h-100">
+                                        <div class="card-header bg-success text-white text-center">
+                                            <i class="fas fa-award fa-2x"></i>
+                                        </div>
+                                        <div class="card-body">
+                                            <h6 class="card-title text-center" 
+                                                th:text="'Ciclo ' + ${cert.matricula.ciclo.numero}"></h6>
+                                            
+                                            <div class="mb-2">
+                                                <small class="text-muted">Idioma:</small><br>
+                                                <span th:text="${cert.matricula.ciclo.idioma.nombre}"></span>
+                                            </div>
+                                            
+                                            <div class="mb-2">
+                                                <small class="text-muted">Nivel:</small><br>
+                                                <span th:text="${cert.matricula.ciclo.nivel.nombre}"></span>
+                                            </div>
+                                            
+                                            <div class="mb-2">
+                                                <small class="text-muted">Promedio:</small><br>
+                                                <span class="badge bg-success" 
+                                                      th:text="${cert.promedioFinal} + '/20'"></span>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <small class="text-muted">Fecha:</small><br>
+                                                <small th:text="${#temporals.format(cert.fechaGeneracion, 'dd/MM/yyyy')}"></small>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <small class="text-muted">Código:</small><br>
+                                                <code th:text="${cert.codigoCertificado}" 
+                                                      style="font-size: 12px; word-break: break-all;"></code>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer text-center">
+                                            <a th:href="@{'/certificados/detalle/' + ${cert.id}}" 
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye"></i> Ver Detalle
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

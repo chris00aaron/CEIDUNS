@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+    <h2 th:text="${alumno.id == null} ? 'Registrar nuevo alumno' : 'Editar alumno'"></h2>
+    
+    <form th:action="@{/alumnos/guardar}" th:object="${alumno}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <label>Nombres:</label>
+        <input type="text" th:field="*{nombres}" required />
+        <span th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}" class="error-msg"></span>
+
+        <label>Apellidos:</label>
+        <input type="text" th:field="*{apellidos}" required />
+        <span th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}" class="error-msg"></span>
+
+        <label>Email:</label>
+        <input type="email" th:field="*{email}" required />
+        <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="error-msg"></span>
+
+        <label>DNI:</label>
+        <input type="text" th:field="*{dni}" required />
+        <span th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}" class="error-msg"></span>
+
+        <label>Teléfono:</label>
+        <input type="text" th:field="*{telefono}" />
+        <span th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" class="error-msg"></span>
+
+        <label>Edad:</label>
+        <input type="number" th:field="*{edad}" />
+        <span th:if="${#fields.hasErrors('edad')}" th:errors="*{edad}" class="error-msg"></span>
+
+        <label>Tipo de estudiante:</label>
+        <select th:field="*{tipoEstudiante.id}">
+            <option th:each="tipo : ${tipos}"
+                    th:value="${tipo.id}"
+                    th:text="${tipo.tipo}">
+            </option>
+        </select>
+        <span th:if="${#fields.hasErrors('tipoEstudiante')}" th:errors="*{tipoEstudiante}" class="error-msg"></span>
+
+        <div class="acciones">
+            <button type="submit">Guardar</button>
+            <a th:href="@{/alumnos}" class="boton cancelar">Cancelar</a>
+        </div>
+    </form>
+</div>

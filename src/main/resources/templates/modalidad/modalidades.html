@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+<h2>Lista de Modalidades</h2>
+<a th:href="@{/modalidades/nuevo}" class="boton">Agregar Modalidad</a>
+
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="modalidad : ${listaModalidades}">
+<td th:text="${modalidad.nombre}"></td>
+<td>
+<a th:href="@{/modalidades/editar/{id}(id=${modalidad.id})}" 
+   sec:authorize="hasRole('ADMIN')"
+   class="boton">Editar</a>
+<a th:href="@{/modalidades/eliminar/{id}(id=${modalidad.id})}"
+   sec:authorize="hasRole('ADMIN')"
+   class="boton peligro"
+   onclick="return confirm('¿Está seguro de eliminar esta modalidad?')">Eliminar</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

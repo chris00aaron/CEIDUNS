@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificador de Certificados - CEIDUNS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <!-- Header -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-info text-white text-center">
+                        <h3><i class="fas fa-shield-alt"></i> Verificador de Certificados</h3>
+                        <p class="mb-0">Sistema de Verificación Digital CEIDUNS</p>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/certificados/verificar}" method="post">
+                            <div class="mb-3">
+                                <label for="codigoCertificado" class="form-label">
+                                    <i class="fas fa-barcode"></i> Código del Certificado:
+                                </label>
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="codigoCertificado" name="codigoCertificado"
+                                       th:value="${codigoBuscado}"
+                                       placeholder="Ej: CERT-123-456-789012" required>
+                                <div class="form-text">
+                                    Ingresa el código exacto que aparece en el certificado
+                                </div>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-info btn-lg">
+                                    <i class="fas fa-search"></i> Verificar Certificado
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Resultado de la verificación -->
+                <div th:if="${mensaje}" class="card shadow">
+                    <div class="card-header" th:classappend="${esValido} ? 'bg-success text-white' : 'bg-danger text-white'">
+                        <h5 th:text="${esValido} ? '✅ Certificado Válido' : '❌ Certificado No Válido'"></h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert" th:classappend="${esValido} ? 'alert-success' : 'alert-danger'">
+                            <span th:text="${mensaje}"></span>
+                        </div>
+
+                        <!-- Detalles del certificado válido -->
+                        <div th:if="${esValido and certificado != null}">
+                            <h6><i class="fas fa-info-circle"></i> Información del Certificado:</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Estudiante:</strong><br>
+                                    <span th:text="${certificado.matricula.alumno.nombres + ' ' + certificado.matricula.alumno.apellidos}"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Email:</strong><br>
+                                    <span th:text="${certificado.matricula.alumno.email}"></span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Ciclo:</strong><br>
+                                    <span th:text="'Ciclo ' + ${certificado.matricula.ciclo.numero}"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Idioma:</strong><br>
+                                    <span th:text="${certificado.matricula.ciclo.idioma.nombre}"></span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Promedio Final:</strong><br>
+                                    <span class="badge bg-success fs-6" th:text="${certificado.promedioFinal} + '/20'"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Fecha de Emisión:</strong><br>
+                                    <span th:text="${#temporals.format(certificado.fechaGeneracion, 'dd/MM/yyyy HH:mm')}"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 p-3 bg-light rounded">
+                                <small class="text-muted">
+                                    <i class="fas fa-lock"></i> Este certificado cuenta con firma digital HMAC que garantiza su autenticidad.
+                                    <br>Estado: <span class="badge bg-success" th:text="${certificado.estado}"></span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="row mt-5">
+            <div class="col-12 text-center">
+                <div class="card">
+                    <div class="card-body">
+                        <h5><i class="fas fa-question-circle"></i> ¿Cómo funciona?</h5>
+                        <p class="text-muted">
+                            Cada certificado generado por CEIDUNS cuenta con un código único y firma digital.
+                            Esta herramienta verifica la autenticidad del certificado consultando nuestra base de datos
+                            y validando su integridad criptográfica.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

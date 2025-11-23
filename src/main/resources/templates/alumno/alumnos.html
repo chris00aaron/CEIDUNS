@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido">
+    <h2>Lista de Alumnos</h2>
+    <a th:href="@{/alumnos/nuevo}" class="boton">Agregar Alumno</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Apellidos</th>
+                <th>Email</th>
+                <th>DNI</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="alumno : ${alumnos}">
+                <td th:text="${alumno.nombres}"></td>
+                <td th:text="${alumno.apellidos}"></td>
+                <td th:text="${alumno.email}"></td>
+                <td th:text="${alumno.dni}"></td>
+                <td>
+                    <a th:href="@{/alumnos/editar/{id}(id=${alumno.id})}" class="boton">Editar</a>
+					<a th:href="@{/alumnos/eliminar/{id}(id=${alumno.id})}" 
+					       class="boton peligro">Eliminar</a>                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+<h2 th:text="${tipoEstudiante.id == null} ? 'Registrar nuevo tipo de estudiante' : 'Editar tipo de estudiante'"></h2>
+
+<form th:action="@{/tipoestudiantes/guardar}" th:object="${tipoEstudiante}" method="post">
+<input type="hidden" th:field="*{id}" />
+
+<label>Tipo:</label>
+<input type="text" th:field="*{tipo}" maxlength="50" required />
+<span th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}" class="error-msg"></span>
+
+<div class="acciones">
+<button type="submit">Guardar</button>
+<a th:href="@{/tipoestudiantes}" class="boton cancelar">Cancelar</a>
+</div>
+</form>
+</div>
+</body>
+</html>

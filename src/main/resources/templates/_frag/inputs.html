@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="iHtml (tipo, label, ph, campo)">
+    <div class="mb-3">
+        <label class="form-label" th:text="${label}"></label>
+        <input class="form-control" th:type="${tipo}" th:field="*{${campo}}" th:placeholder="${ph}" />
+    </div>
+</div>
+</body>
+</html>

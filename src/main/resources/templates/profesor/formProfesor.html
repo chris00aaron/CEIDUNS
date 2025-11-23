@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{_frag/base :: site-head}"></head>
+<body>
+<header th:replace="~{_frag/base :: site-header}"></header>
+
+<div class="contenido formulario-alumno">
+<h2 th:text="${profesor.id == null} ? 'Registrar nuevo profesor' : 'Editar profesor'"></h2>
+
+<form th:action="@{/profesores/guardar}" th:object="${profesor}" method="post">
+<input type="hidden" th:field="*{id}" />
+
+<label>Nombres:</label>
+<input type="text" th:field="*{nombres}" required />
+<span th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}" class="error-msg"></span>
+
+<label>Apellidos:</label>
+<input type="text" th:field="*{apellidos}" required />
+<span th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}" class="error-msg"></span>
+
+<label>Correo:</label>
+<input type="email" th:field="*{correo}" required />
+<span th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}" class="error-msg"></span>
+
+<label>DNI:</label>
+<input type="text" th:field="*{dni}" required />
+<span th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}" class="error-msg"></span>
+
+<div class="acciones">
+<button type="submit">Guardar</button>
+<a th:href="@{/profesores}" class="boton cancelar">Cancelar</a>
+</div>
+</form>
+</div>
+</body>
+</html>
